@@ -55,4 +55,12 @@ ocn_currency_cbr.ocmod/
   catalog/controller/currency/cbr.php
 ```
 
-Архив для «Расширения → Установщик»: содержимое `ocn_currency_cbr.ocmod/` в zip с именем `ocn_currency_cbr.ocmod.zip`.
+## Сборка
+
+Архив для «Расширения → Установщик» появляется рядом с пакетом: `dist/ocn_currency_cbr.ocmod.zip`. В корне архива `install.json`, без обёртки `upload/`. Сборщику нужен только каталог `ocn/currency_cbr`.
+
+```text
+php ocn/currency_cbr/build.php
+```
+
+Сборщик проверяет код пакета, номер по SemVer и блок `compatibility` в `install.json`, отсутствие ссылок на файлы темы и других пакетов и обязательные файлы архива. Их список — в `build.php`: новый файл пакета добавляйте и туда.
