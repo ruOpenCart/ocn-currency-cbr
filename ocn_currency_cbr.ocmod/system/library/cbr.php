@@ -137,21 +137,33 @@ class Cbr {
 			throw new \RuntimeException('', self::ERROR_FORMAT);
 		}
 
-		$date = \DateTime::createFromFormat('!d.m.Y', (string)$document['Date']);
+		$dateText = (string)$document['Date'];
+		$date = \DateTime::createFromFormat('!d.m.Y', $dateText);
+
+		if (!$date || $date->format('d.m.Y') !== $dateText) {
+			throw new \RuntimeException('', self::ERROR_FORMAT);
+		}
 
 		$rates = ['RUB' => 1.0];
 
 		foreach ($document->Valute as $valute) {
 			$code = strtoupper(trim((string)$valute->CharCode));
-			$nominal = (float)str_replace(',', '.', trim((string)$valute->Nominal));
-			$value = (float)str_replace([',', ' '], ['.', ''], trim((string)$valute->Value));
+			$nominal = trim((string)$valute->Nominal);
+			$value = trim((string)$valute->Value);
 
-			if (preg_match('/^[A-Z]{3}$/', $code) && $nominal > 0 && $value > 0) {
-				$rates[$code] = $value / $nominal;
+			if (!preg_match('/^[A-Z]{3}$/D', $code) || $code === 'RUB' || !preg_match('/^[1-9]\d*$/D', $nominal)
+					|| !preg_match('/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[,.]\d+)?$/D', $value)) {
+				continue;
+			}
+
+			$rate = (float)str_replace([',', ' '], ['.', ''], $value) / (float)$nominal;
+
+			if (is_finite($rate) && $rate > 0) {
+				$rates[$code] = $rate;
 			}
 		}
 
-		if (!$date || count($rates) < 2) {
+		if (count($rates) < 2) {
 			throw new \RuntimeException('', self::ERROR_FORMAT);
 		}
 
