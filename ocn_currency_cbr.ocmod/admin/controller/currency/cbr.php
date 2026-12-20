@@ -13,13 +13,23 @@ use Opencart\System\Library\Extension\OcnCurrencyCbr\Cbr as Rates;
  * @package Opencart\Admin\Controller\Extension\OcnCurrencyCbr\Currency
  */
 class Cbr extends \Opencart\System\Engine\Controller {
+	private const ROUTE = 'extension/ocn_currency_cbr/currency/cbr';
+	private const HISTORY_KIND = 'currency_cbr';
+	private const HISTORY_SOURCE = ['type' => 'setting', 'group' => 'currency_cbr', 'stores' => false, 'ignore' => Rates::STATE];
+
 	/**
 	 * Index
 	 *
 	 * @return void
 	 */
 	public function index(): void {
-		$this->load->language('extension/ocn_currency_cbr/currency/cbr');
+		$this->load->language(self::ROUTE);
+		$this->load->language('extension/ocn_currency_cbr/kit/settings_history');
+
+		if ($this->user->hasPermission('modify', self::ROUTE)) {
+			$this->load->model('extension/ocn_currency_cbr/kit/setup');
+			$this->model_extension_ocn_currency_cbr_kit_setup->ensure();
+		}
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -56,6 +66,14 @@ class Cbr extends \Opencart\System\Engine\Controller {
 		$data['text_engine'] = sprintf($this->language->get('text_engine'), $settings);
 		$data['text_auto'] = sprintf($this->language->get($this->config->get('config_currency_auto') ? 'text_auto_on' : 'text_auto_off'), $settings, $this->url->link('marketplace/cron', $token));
 		$data['text_state'] = $this->getState();
+
+		$this->load->model('extension/ocn_currency_cbr/kit/version');
+		$data['version_panel'] = $this->model_extension_ocn_currency_cbr_kit_version->panel(self::ROUTE);
+		$data['settings_history_url'] = $this->url->link(self::ROUTE . '.settingsHistory', $token);
+		$view = DIR_EXTENSION . 'ocn_currency_cbr/admin/view/';
+		$data['settings_history_revision'] = filemtime($view . 'javascript/kit/settings-history.js');
+		$data['editor_revision'] = filemtime($view . 'javascript/cbr.js');
+		$this->document->addStyle('../extension/ocn_currency_cbr/admin/view/stylesheet/kit/settings-history.css?v=' . filemtime($view . 'stylesheet/kit/settings-history.css'));
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -101,7 +119,11 @@ class Cbr extends \Opencart\System\Engine\Controller {
 				$setting[$key] = (string)$this->config->get($key);
 			}
 
+			$this->load->model('extension/ocn_currency_cbr/kit/settings_history');
+			$history = $this->model_extension_ocn_currency_cbr_kit_settings_history;
+			$before = $history->read(self::HISTORY_KIND, 0, self::HISTORY_SOURCE);
 			$this->model_setting_setting->editSetting('currency_cbr', $setting);
+			$history->record(self::HISTORY_KIND, 0, $before, self::HISTORY_SOURCE);
 
 			$json['success'] = $this->language->get('text_success');
 		}
@@ -187,6 +209,24 @@ class Cbr extends \Opencart\System\Engine\Controller {
 		}
 	}
 
+	public function release(): void {
+		$this->load->model('extension/ocn_currency_cbr/kit/version');
+		$this->model_extension_ocn_currency_cbr_kit_version->endpoint(self::ROUTE);
+	}
+
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_currency_cbr/kit/settings_history');
+		$this->model_extension_ocn_currency_cbr_kit_settings_history->handle(self::HISTORY_KIND, self::HISTORY_SOURCE + [
+			'write' => function (array $settings, int $id): void {
+				$this->load->model('setting/setting');
+				// Rates and the last refresh result belong to the live store, not the backup.
+				$current = $this->model_setting_setting->getSetting('currency_cbr', 0);
+				$settings += array_intersect_key($current, array_flip(Rates::STATE));
+				$this->model_setting_setting->editSetting('currency_cbr', $settings, 0);
+			}
+		]);
+	}
+
 	/**
 	 * Install: the settings by default.
 	 *
@@ -194,13 +234,18 @@ class Cbr extends \Opencart\System\Engine\Controller {
 	 */
 	public function install(): void {
 		if ($this->user->hasPermission('modify', 'extension/currency')) {
+			$this->load->model('extension/ocn_currency_cbr/kit/setup');
+			$this->model_extension_ocn_currency_cbr_kit_setup->install();
+
 			$_ = [];
 
 			require DIR_EXTENSION . 'ocn_currency_cbr/system/config/cbr.php';
 
 			$this->load->model('setting/setting');
 
-			$this->model_setting_setting->editSetting('currency_cbr', $_['ocn_currency_cbr_settings']);
+			if (!$this->model_setting_setting->getSetting('currency_cbr', 0)) {
+				$this->model_setting_setting->editSetting('currency_cbr', $_['ocn_currency_cbr_settings']);
+			}
 		}
 	}
 
@@ -211,7 +256,14 @@ class Cbr extends \Opencart\System\Engine\Controller {
 	 * @return void
 	 */
 	public function uninstall(): void {
-		if (!$this->user->hasPermission('modify', 'extension/currency') || $this->config->get('config_currency_engine') != 'cbr') {
+		if (!$this->user->hasPermission('modify', 'extension/currency')) {
+			return;
+		}
+
+		$this->load->model('extension/ocn_currency_cbr/kit/setup');
+		$this->model_extension_ocn_currency_cbr_kit_setup->uninstall();
+
+		if ($this->config->get('config_currency_engine') != 'cbr') {
 			return;
 		}
 

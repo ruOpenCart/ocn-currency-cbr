@@ -35,3 +35,8 @@ $_['error_connect']    = 'Нет связи с cbr.ru: %s';
 $_['error_http']       = 'cbr.ru ответил кодом %s.';
 $_['error_format']     = 'Ответ cbr.ru не похож на курсы ЦБ.%s';
 $_['error_default']    = 'У ЦБ нет курса основной валюты магазина %s.';
+
+$_['text_ocn_menu'] = 'Курсы ЦБ РФ';
+$_['tab_general'] = 'Настройки';
+$_['tab_version'] = 'Версия';
+$_['error_refresh_request'] = 'Не удалось выполнить запрос.';

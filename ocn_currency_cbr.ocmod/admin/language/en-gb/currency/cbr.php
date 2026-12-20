@@ -35,3 +35,8 @@ $_['error_connect']    = 'No connection to cbr.ru: %s';
 $_['error_http']       = 'cbr.ru answered with code %s.';
 $_['error_format']     = 'The answer of cbr.ru does not look like Bank of Russia rates.%s';
 $_['error_default']    = 'The Bank of Russia has no rate for the default currency of the store %s.';
+
+$_['text_ocn_menu'] = 'CBR rates';
+$_['tab_general'] = 'Settings';
+$_['tab_version'] = 'Version';
+$_['error_refresh_request'] = 'The request failed.';

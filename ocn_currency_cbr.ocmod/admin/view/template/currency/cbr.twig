@@ -2,7 +2,8 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      <div class="float-end">
+      <div class="float-end d-flex flex-wrap justify-content-end gap-2">
+        <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
         <button type="submit" form="form-currency" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
         <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
       <h1>{{ heading_title }}</h1>
@@ -19,66 +20,56 @@
     {% endif %}
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
-      <div class="card-body">
-        <form id="form-currency" action="{{ save }}" method="post" data-oc-toggle="ajax">
-          <div class="row mb-3">
-            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
-            <div class="col-sm-10">
-              <div class="form-check form-switch form-switch-lg">
-                <input type="hidden" name="currency_cbr_status" value="0"/>
-                <input type="checkbox" name="currency_cbr_status" value="1" id="input-status" class="form-check-input"{% if currency_cbr_status %} checked{% endif %}/>
+      <div class="card-body" id="ocn-currency_cbr-editor">
+        <div class="nav nav-tabs mb-3" role="tablist" aria-label="{{ text_edit|e('html_attr') }}">
+          {% for tab, label in {general: tab_general, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+            <button type="button" class="nav-link{% if loop.first %} active{% endif %}" id="ocn-currency_cbr-tab-{{ tab }}" role="tab"
+                    data-bs-toggle="tab" data-bs-target="#ocn-currency_cbr-{{ tab }}" aria-controls="ocn-currency_cbr-{{ tab }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <div class="tab-content">
+          <section class="tab-pane active" id="ocn-currency_cbr-general" role="tabpanel" aria-labelledby="ocn-currency_cbr-tab-general">
+            <form id="form-currency" action="{{ save }}" method="post" data-oc-toggle="ajax">
+              <div class="row mb-3">
+                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="currency_cbr_status" value="0"/>
+                    <input type="checkbox" name="currency_cbr_status" value="1" id="input-status" class="form-check-input"{% if currency_cbr_status %} checked{% endif %}/>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <label for="input-markup" class="col-sm-2 col-form-label">{{ entry_markup }}</label>
-            <div class="col-sm-10">
-              <div class="input-group" style="max-width: 12rem;">
-                <input type="text" name="currency_cbr_markup" value="{{ currency_cbr_markup }}" id="input-markup" class="form-control"/>
-                <span class="input-group-text">%</span>
+              <div class="row mb-3">
+                <label for="input-markup" class="col-sm-2 col-form-label">{{ entry_markup }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group" style="max-width: 12rem;">
+                    <input type="text" name="currency_cbr_markup" value="{{ currency_cbr_markup }}" id="input-markup" class="form-control"/>
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <div id="error-markup" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_markup }}</div>
+                </div>
               </div>
-              <div id="error-markup" class="invalid-feedback"></div>
-              <div class="form-text">{{ help_markup }}</div>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-sm-2 col-form-label">{{ entry_update }}</div>
-            <div class="col-sm-10">
-              <p id="cbr-state" class="form-control-plaintext">{{ text_state }}</p>
-              <button type="button" id="button-refresh" class="btn btn-outline-primary"><i class="fa-solid fa-rotate"></i> {{ button_refresh }}</button>
-              <div class="form-text">{{ text_auto }}</div>
-            </div>
-          </div>
-        </form>
-        <div class="alert alert-info mb-0"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+              <div class="row mb-3">
+                <div class="col-sm-2 col-form-label">{{ entry_update }}</div>
+                <div class="col-sm-10">
+                  <p id="cbr-state" class="form-control-plaintext">{{ text_state }}</p>
+                  <button type="button" id="button-refresh" data-url="{{ refresh }}" data-failure="{{ error_refresh_request|e('html_attr') }}" class="btn btn-outline-primary"><i class="fa-solid fa-rotate"></i> {{ button_refresh }}</button>
+                  <div class="form-text">{{ text_auto }}</div>
+                </div>
+              </div>
+            </form>
+            <div class="alert alert-info mb-0"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+          </section>
+          <section class="tab-pane" id="ocn-currency_cbr-settings_history" role="tabpanel" aria-labelledby="ocn-currency_cbr-tab-settings_history" hidden
+                   data-settings-history data-url="{{ settings_history_url }}" data-kind="currency_cbr" data-id="0" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+          <section class="tab-pane" id="ocn-currency_cbr-settings_backups" role="tabpanel" aria-labelledby="ocn-currency_cbr-tab-settings_backups" hidden data-settings-backups></section>
+          <section class="tab-pane" id="ocn-currency_cbr-version" role="tabpanel" aria-labelledby="ocn-currency_cbr-tab-version" hidden>{{ version_panel }}</section>
+        </div>
       </div>
     </div>
   </div>
 </div>
-<script type="text/javascript"><!--
-$('#button-refresh').on('click', function() {
-    var button = this;
-
-    $.ajax({
-        url: $('<textarea/>').html('{{ refresh }}').text(),
-        dataType: 'json',
-        beforeSend: function() {
-            $(button).button('loading');
-        },
-        complete: function() {
-            $(button).button('reset');
-        },
-        success: function(json) {
-            $('#alert').prepend('<div class="alert alert-' + (json['error'] ? 'danger' : 'success') + ' alert-dismissible"><i class="fa-solid fa-circle-' + (json['error'] ? 'exclamation' : 'check') + '"></i> ' + (json['error'] || json['success']) + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-            if (json['state']) {
-                $('#cbr-state').html(json['state']);
-            }
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
-    });
-});
-//--></script>
+<script src="../extension/ocn_currency_cbr/admin/view/javascript/cbr.js?v={{ editor_revision }}" defer></script>
+<script src="../extension/ocn_currency_cbr/admin/view/javascript/kit/settings-history.js?v={{ settings_history_revision }}" defer></script>
 {{ footer }}
