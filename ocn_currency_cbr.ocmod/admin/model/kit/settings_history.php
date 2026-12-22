@@ -2,8 +2,10 @@
 namespace Opencart\Admin\Model\Extension\OcnCurrencyCbr\Kit;
 
 use Opencart\System\Library\Extension\OcnCurrencyCbr\Kit\Package;
+use Opencart\System\Library\Extension\OcnCurrencyCbr\Kit\Risk;
 
 require_once DIR_EXTENSION . 'ocn_currency_cbr/system/library/kit/package.php';
+require_once DIR_EXTENSION . 'ocn_currency_cbr/system/library/kit/risk.php';
 
 /**
  * Change history and signed backups of one package's settings.
@@ -98,6 +100,12 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 
 			if ($this->request->server['REQUEST_METHOD'] !== 'POST' || !$this->user->hasPermission('modify', $route) || $id === false || ($post['kind'] ?? '') !== $kind || !$this->valid($id, $source)) {
 				throw new \InvalidArgumentException();
+			}
+
+			if (in_array($action, ['clear', 'delete', 'deleteAll', 'restore', 'import'], true) && !Risk::acknowledged($this->request)) {
+				$this->response->setOutput(json_encode(['error' => $this->language->get('ocn_currency_cbr_history_error_risk')]));
+
+				return;
 			}
 
 			$this->load->language($route);
