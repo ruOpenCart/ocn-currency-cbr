@@ -1,4 +1,6 @@
-# OCN: Курсы ЦБ РФ для OpenCart 4.1
+# <img src="images/icon.png" width="40" height="40" align="absmiddle" alt=""> OCN: Курсы ЦБ РФ для OpenCart 4.1
+
+![OCN — Курсы ЦБ РФ для OpenCart 4.1](images/banner.png)
 
 [Версия 1.0.0](CHANGELOG.md) · OpenCart 4.1.0.4 · PHP от 8.1 · `ocn_currency_cbr.ocmod.zip`
 
