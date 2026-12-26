@@ -10,7 +10,7 @@
 >
 > Exchange rate updates may change customer prices. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-[Версия 1.0.0](CHANGELOG.md) · OpenCart 4.1.0.4 · PHP от 8.1 · `ocn_currency_cbr.ocmod.zip`
+[Версия 1.0.1](CHANGELOG.md) · OpenCart 4.1.0.4 · PHP от 8.1 · `ocn_currency_cbr.ocmod.zip`
 
 Курсы валют Банка России для OpenCart 4.1. Расширение типа «Валюты» (`Расширения → Расширения → Валюты`), код `cbr`.
 

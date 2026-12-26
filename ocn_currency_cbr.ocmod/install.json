@@ -2,8 +2,8 @@
   "name": "OCN: Курсы ЦБ РФ",
   "description": "Курсы валют Банка России с cbr.ru: обновление кнопкой в «Локализация → Валюты» и раз в день по cron, надбавка к курсу в процентах.",
   "code": "ocn_currency_cbr",
-  "version": "1.0.1-beta.2",
-  "ocn_schema": {"format": 1, "from": ["1.0.0", "1.0.1-beta.1"], "tables": []},
+  "version": "1.0.1",
+  "ocn_schema": {"format": 1, "from": ["1.0.0", "1.0.1-beta.1", "1.0.1-beta.2"], "tables": []},
   "compatibility": {
     "opencart_min": "4.1.0.4",
     "opencart_tested": [
